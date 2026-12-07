@@ -17,13 +17,47 @@ The first two make output cheaper and more human. The next two make generated
 frontends and backends deployable on the first try. The last one is the wiring
 contract a harness follows to use the other four.
 
+## Live server
+
+This is already deployed and answering:
+
+```
+https://simple-qxj5.onrender.com
+```
+
+Your harness only needs that one base URL. Set it once and never hard-code skill
+text again:
+
+```bash
+export SKILLS_URL=https://simple-qxj5.onrender.com
+curl -s $SKILLS_URL/api/health        # {"status":"ok","version":"1.0.0","skills":5}
+```
+
+On Render's free instance the service sleeps when idle, so the first request
+after a pause can take ~50s to wake. Warm it before a session, or treat the cold
+fetch as one slow retry (the harness already fails soft to its last cache).
+
+## Use it in a harness (fastest path)
+
+Three steps, no SDK and no install:
+
+1. **Set the base URL** — `SKILLS_URL=https://simple-qxj5.onrender.com`.
+2. **Fetch the catalog once per session** — `GET $SKILLS_URL/compact.json` returns
+   all 5 skills with `appliesTo`, `tags`, `tokens`, and `sha256`, and no bodies.
+3. **Inject only the matches** — for each skill whose `tags`/`appliesTo` fit the
+   task, `GET $SKILLS_URL/skills/<id>.md` and paste the body into the **system**
+   prompt as its own labelled section.
+
+That is the whole integration. The `resolveSkills()` snippet below is the loop in
+code, including the `sha256` cache so unchanged skills cost zero downloads.
+
 ## Pull the skills
 
 One request gives an agent the whole catalog with change-detection hashes and no
 bodies:
 
 ```bash
-curl -s https://<your-service>.onrender.com/compact.json
+curl -s https://simple-qxj5.onrender.com/compact.json
 ```
 
 ```json
@@ -50,8 +84,13 @@ curl -s https://<your-service>.onrender.com/compact.json
 Then fetch only the skills whose `appliesTo` or `tags` match the task:
 
 ```bash
-curl -s https://<your-service>.onrender.com/skills/human-first-output.md
+curl -s https://simple-qxj5.onrender.com/skills/human-first-output.md
 ```
+
+On the live server that returns the real markdown, e.g. the first line of the
+`human-first-output` body is `# Human-First Output`, followed by its Purpose /
+When to use / Rules sections. Every `/api/*` and `/skills/*` route above is
+already serving from this deployment, so a harness can be pointed at it today.
 
 There is no build step and no npm dependency at runtime. `npm install` is not
 required.
@@ -87,7 +126,7 @@ Skill files are re-scanned whenever a file's size or mtime changes, so editing
 This is the loop `universal-integration` describes, in code:
 
 ```js
-const BASE = process.env.SKILLS_URL; // e.g. https://<your-service>.onrender.com
+const BASE = process.env.SKILLS_URL; // e.g. https://simple-qxj5.onrender.com
 const cache = new Map();             // id -> { sha256, body }
 
 async function resolveSkills({ appliesTo = [], tags = [] } = {}) {
@@ -187,8 +226,9 @@ repo with no dashboard clicking:
    `PORT` Render injects.
 
 Blueprints are free to add, the repo has no runtime dependencies, and the free
-instance type is enough for serving markdown. Then point a harness at
-`https://<your-service>.onrender.com/compact.json`.
+instance type is enough for serving markdown. The current deployment lives at
+`https://simple-qxj5.onrender.com`, and a harness points at
+`https://simple-qxj5.onrender.com/compact.json`.
 
 A plain **New → Web Service** works too:
 
