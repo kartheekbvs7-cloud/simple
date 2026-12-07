@@ -1,0 +1,111 @@
+{
+  "name": "agent-skills",
+  "version": "1.0.0",
+  "format": "agent-skills/compact/1",
+  "updatedAt": "2026-12-07T00:00:00.000Z",
+  "skills": [
+    {
+      "id": "backend-integration",
+      "name": "Backend Integration",
+      "version": "1.0.0",
+      "appliesTo": [
+        "backend",
+        "any-agent"
+      ],
+      "tags": [
+        "backend",
+        "api",
+        "health",
+        "cors",
+        "etag",
+        "shutdown"
+      ],
+      "tokens": 260,
+      "summary": "Env-driven config, a health endpoint, CORS for cross-origin pulls, ETag/304 detection, safe static paths, graceful shutdown.",
+      "file": "skills/backend-integration.md",
+      "sha256": "205feb7d06338ed242c2cbbd75ad4ec0ca5c333cef30f2eb6eb1515a8a7149b5",
+      "updated": "2026-12-07"
+    },
+    {
+      "id": "frontend-integration",
+      "name": "Frontend Integration",
+      "version": "1.0.0",
+      "appliesTo": [
+        "frontend",
+        "any-agent"
+      ],
+      "tags": [
+        "frontend",
+        "hosting",
+        "spa",
+        "assets",
+        "ports"
+      ],
+      "tokens": 250,
+      "summary": "Bind 0.0.0.0 and read PORT/HOST, use relative asset paths, add SPA fallback, never hard-code localhost or ports.",
+      "file": "skills/frontend-integration.md",
+      "sha256": "9d167d471f801999fa52cec42e441616340cba62cb92f73eeb6d310c79d016d7",
+      "updated": "2026-12-07"
+    },
+    {
+      "id": "human-first-output",
+      "name": "Human-First Output",
+      "version": "1.0.0",
+      "appliesTo": [
+        "any-agent"
+      ],
+      "tags": [
+        "writing",
+        "clarity",
+        "plain-language",
+        "tone"
+      ],
+      "tokens": 240,
+      "summary": "Write like a competent human - answer first, plain words, short sentences, zero filler and no AI-ese.",
+      "file": "skills/human-first-output.md",
+      "sha256": "ffeee77aecde4a329114012df7951d6a7e0909e96bd2a7ffd2b2f9a8b07cee19",
+      "updated": "2026-12-07"
+    },
+    {
+      "id": "token-lean-reasoning",
+      "name": "Token-Lean Reasoning",
+      "version": "1.0.0",
+      "appliesTo": [
+        "any-agent"
+      ],
+      "tags": [
+        "tokens",
+        "efficiency",
+        "reliability",
+        "reasoning"
+      ],
+      "tokens": 250,
+      "summary": "Fewest tokens for equal or better reliability - answer first, no restated input, structure over prose, stop when done.",
+      "file": "skills/token-lean-reasoning.md",
+      "sha256": "d6e9d0c0e9f80e9874e77d8cd60927b090c90691bfed5c129fb78408519e27c2",
+      "updated": "2026-12-07"
+    },
+    {
+      "id": "universal-integration",
+      "name": "Universal Integration",
+      "version": "1.0.0",
+      "appliesTo": [
+        "any-agent",
+        "harness",
+        "integration"
+      ],
+      "tags": [
+        "harness",
+        "manifest",
+        "system-prompt",
+        "versioning",
+        "caching"
+      ],
+      "tokens": 260,
+      "summary": "Any harness fetches the manifest, pulls only matching skills, injects them into the system prompt, and re-fetches on version change.",
+      "file": "skills/universal-integration.md",
+      "sha256": "42c8cabe668a98c9f49d864946a1f48f3329534e0877370d2b501af8af523339",
+      "updated": "2026-12-07"
+    }
+  ]
+}

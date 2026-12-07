@@ -1,0 +1,20 @@
+# Render blueprint for the agent-skills server.
+#
+# The service has no runtime dependencies, so there is no build step. Render
+# injects PORT and the server binds 0.0.0.0, so no port or host is declared here.
+services:
+  - type: web
+    name: agent-skills
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production

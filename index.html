@@ -1,100 +1,618 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jane Doe | Portfolio</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#e2e8f0; --muted:#94a3b8; }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-    header { text-align:center; padding:80px 20px 60px; }
-    header h1 { font-size:2.8rem; margin-bottom:10px; } /* name */
-    header p { color:var(--muted); font-size:1.1rem; } /* role */
-    .btn {
-      display:inline-block; margin-top:24px;
-      padding:12px 28px; background:var(--accent);
-      color:#0f172a;
-      border-radius:8px;
-      text-decoration:none; font-weight:600;
-      transition:transform 0.2s ease;
-    }
-    .btn:hover { transform:translateY(-3px); }
-    section { max-width:960px; margin:0 auto; padding:40px 20px; }
-    h2 {
-      font-size:1.6rem;
-      margin-bottom:20px;
-      border-left:4px solid var(--accent);
-      padding-left:12px;
-    }
-    .grid {
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-      gap:20px;
-    }
-    .card {
-      background:var(--card);
-      padding:22px;
-      border-radius:12px;
-      border:1px solid #334155;
-    }
-    .card h3 { color:var(--accent); margin-bottom:8px; }
-    .card p { color:var(--muted); font-size:0.95rem; }
-    .tags { display:flex; flex-wrap:wrap; gap:10px; }
-    .tag {
-      background:var(--card);
-      padding:6px 14px;
-      border-radius:999px;
-      font-size:0.9rem;
-      color:var(--accent);
-    }
-    footer {
-      text-align:center;
-      padding:30px 20px;
-      color:var(--muted);
-      font-size:0.9rem;
-      border-top:1px solid #334155;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent Skills · live catalog</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #172033;
+    --line: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --bad: #f87171;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  /* header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 20px;
+    background: rgba(15, 23, 42, 0.94);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 1.05rem; font-weight: 650; letter-spacing: 0.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); }
+  .dot.bad { background: var(--bad); }
+  .spacer { flex: 1 1 auto; }
+  header .note { font-size: 0.78rem; color: var(--muted); }
+
+  /* layout */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .panel > h2 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* banner + inline messages */
+  .banner {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--bad);
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: rgba(248, 113, 113, 0.1);
+    color: #fecaca;
+    font-size: 0.88rem;
+  }
+  .banner b { color: #fff; }
+  .empty {
+    padding: 18px 14px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  /* skill list */
+  ul.skills { list-style: none; }
+  ul.skills li { border-bottom: 1px solid var(--line); }
+  ul.skills li:last-child { border-bottom: none; }
+  ul.skills button {
+    width: 100%;
+    display: block;
+    text-align: left;
+    padding: 12px 14px;
+    background: none;
+    border: 0;
+    border-left: 3px solid transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  ul.skills button:hover { background: var(--panel-2); }
+  ul.skills button[aria-current="true"] {
+    background: var(--panel-2);
+    border-left-color: var(--accent);
+  }
+  .row { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+  .name { font-weight: 600; }
+  .ver { color: var(--accent); font-size: 0.76rem; }
+  .meta { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .chip.role { border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
+
+  /* detail */
+  .detail-head {
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .detail-head h3 { font-size: 1rem; }
+  .detail-head .mono { font-size: 0.78rem; color: var(--muted); }
+  .btn {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .snippet {
+    margin: 0;
+    padding: 10px 14px;
+    background: #0b1120;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: #cbd5f5;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .md { padding: 16px 18px; max-height: 62vh; overflow: auto; font-size: 0.9rem; }
+  .md h3, .md h4, .md h5, .md h6 { margin: 18px 0 8px; line-height: 1.3; }
+  .md h3:first-child, .md h4:first-child { margin-top: 0; }
+  .md h3 { color: var(--accent); font-size: 1.05rem; }
+  .md h4 { font-size: 0.95rem; color: #cbd5f5; }
+  .md h5, .md h6 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .md p { margin: 0 0 10px; }
+  .md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
+  .md li { margin-bottom: 5px; }
+  .md code {
+    background: #0b1120;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 0.85em;
+  }
+  .md pre {
+    background: #0b1120;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 0 0 12px;
+    overflow-x: auto;
+  }
+  .md pre code { background: none; border: 0; padding: 0; font-size: 0.82rem; }
+  .md strong { color: #fff; }
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 20px 34px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Jane Doe</h1>
-    <p>Full-Stack Developer &amp; UI Enthusiast</p>
-    <a class="btn" href="mailto:jane@example.com">Get in Touch</a>
-  </header>
-  <section id="about">
-    <h2>About Me</h2>
-    <p>I build fast, accessible web experiences with modern JavaScript,
-       thoughtful design systems, and clean, maintainable code.</p>
+<header>
+  <h1>Agent Skills <span>· live catalog</span></h1>
+  <span class="pill" id="health-pill"><span class="dot" id="health-dot"></span><b id="health-text">checking…</b></span>
+  <span class="pill">manifest <b id="manifest-version">—</b></span>
+  <span class="pill">updated <b id="manifest-updated">—</b></span>
+  <span class="spacer"></span>
+  <span class="note">Agents pull these skills straight from this server — no SDK, no redeploy.</span>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="list-heading">
+    <h2 id="list-heading"><span>Skills</span><span id="list-count">—</span></h2>
+    <div id="banner" class="banner" hidden></div>
+    <div id="list-body"><p class="empty">Loading manifest…</p></div>
   </section>
-  <section id="projects">
-    <h2>Projects</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>TaskFlow</h3>
-        <p>A kanban productivity app with drag-and-drop and offline support.</p>
-      </div>
-      <div class="card">
-        <h3>WeatherNow</h3>
-        <p>Real-time weather dashboard powered by a public REST API.</p>
-      </div>
-      <div class="card">
-        <h3>ShopKit</h3>
-        <p>A lightweight e-commerce starter with cart and checkout flow.</p>
-      </div>
-    </div>
+
+  <section class="panel" aria-labelledby="detail-heading">
+    <h2 id="detail-heading"><span>Skill detail</span><span id="detail-id" class="mono"></span></h2>
+    <div id="detail-body"><p class="empty">Select a skill to load its markdown.</p></div>
   </section>
-  <section id="skills">
-    <h2>Skills</h2>
-    <div class="tags">
-      <span class="tag">HTML5</span>
-      <span class="tag">CSS3</span>
-      <span class="tag">JavaScript</span>
-    </div>
-  </section>
-  <footer>
-    <p>&copy; 2026 Jane Doe. Built with plain HTML &amp; CSS.</p>
-  </footer>
+</main>
+
+<footer>
+  Zero-dependency. Same origin, root-relative requests only: <code>/api/manifest</code>,
+  <code>/api/skills/{id}/raw</code>, <code>/skills/{id}.md</code>.
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var state = { manifest: null, skills: [], selected: null, request: 0, healthError: '' };
+
+  var el = {
+    banner: document.getElementById('banner'),
+    listBody: document.getElementById('list-body'),
+    listCount: document.getElementById('list-count'),
+    detailBody: document.getElementById('detail-body'),
+    detailId: document.getElementById('detail-id'),
+    healthDot: document.getElementById('health-dot'),
+    healthText: document.getElementById('health-text'),
+    manifestVersion: document.getElementById('manifest-version'),
+    manifestUpdated: document.getElementById('manifest-updated')
+  };
+
+  // --- helpers -------------------------------------------------------------
+
+  function showError(message) {
+    el.banner.textContent = message;
+    el.banner.hidden = false;
+  }
+
+  function clearError() {
+    el.banner.hidden = true;
+    el.banner.textContent = '';
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function fetchText(path) {
+    return fetch(path, { cache: 'no-store', headers: { Accept: 'application/json, text/markdown, */*' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + path);
+        return res.text();
+      });
+  }
+
+  function fetchJson(path) {
+    return fetchText(path).then(function (text) {
+      try { return JSON.parse(text); }
+      catch (err) { throw new Error('Invalid JSON from ' + path); }
+    });
+  }
+
+  function whenText(value) {
+    if (!value) return '—';
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? String(value) : d.toISOString().slice(0, 10);
+  }
+
+  function asArray(value) {
+    if (Array.isArray(value)) return value.filter(Boolean).map(String);
+    if (typeof value === 'string' && value.trim()) {
+      return value.replace(/^\[|\]$/g, '').split(',').map(function (s) {
+        return s.trim().replace(/^["']|["']$/g, '');
+      }).filter(Boolean);
+    }
+    return [];
+  }
+
+  // --- markdown (local, tiny, escaped first so nothing can inject HTML) -----
+
+  function inline(text) {
+    return text
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderMarkdown(raw) {
+    var lines = String(raw).split('\n');
+    var out = [];
+    var inCode = false;
+    var list = null;
+
+    function closeList() {
+      if (list) { out.push(list === 'ul' ? '</ul>' : '</ol>'); list = null; }
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/\s+$/, '');
+
+      if (/^\s*```/.test(line)) {
+        if (inCode) { out.push('</code></pre>'); inCode = false; }
+        else { closeList(); out.push('<pre><code>'); inCode = true; }
+        continue;
+      }
+      if (inCode) { out.push(escapeHtml(lines[i])); continue; }
+      if (!line.trim()) { closeList(); continue; }
+
+      var heading = line.match(/^(#{1,6})\s+(.*)$/);
+      if (heading) {
+        closeList();
+        var level = Math.min(heading[1].length + 2, 6);
+        out.push('<h' + level + '>' + inline(escapeHtml(heading[2])) + '</h' + level + '>');
+        continue;
+      }
+
+      var bullet = line.match(/^\s*[-*+]\s+(.*)$/);
+      var ordered = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if (bullet || ordered) {
+        var kind = bullet ? 'ul' : 'ol';
+        if (list !== kind) { closeList(); out.push(kind === 'ol' ? '<ol>' : '<ul>'); list = kind; }
+        out.push('<li>' + inline(escapeHtml((bullet || ordered)[1])) + '</li>');
+        continue;
+      }
+
+      closeList();
+      out.push('<p>' + inline(escapeHtml(line)) + '</p>');
+    }
+
+    if (inCode) out.push('</code></pre>');
+    closeList();
+    return out.join('\n');
+  }
+
+  // --- header --------------------------------------------------------------
+
+  function loadHealth() {
+    return fetchJson('/api/health')
+      .then(function (health) {
+        el.healthDot.className = 'dot ok';
+        el.healthText.textContent = (health.status || 'ok') + ' · v' + (health.version || '?');
+        if (!el.manifestVersion.textContent || el.manifestVersion.textContent === '—') {
+          el.manifestVersion.textContent = health.version ? 'v' + health.version : '—';
+        }
+        return health;
+      })
+      .catch(function (err) {
+        el.healthDot.className = 'dot bad';
+        el.healthText.textContent = 'unreachable';
+        showError('Health check failed: ' + err.message + '. The API may still be starting — reload to retry.');
+        return null;
+      });
+  }
+
+  // --- list ----------------------------------------------------------------
+
+  function renderList() {
+    var skills = state.skills;
+    el.listCount.textContent = skills.length + (skills.length === 1 ? ' skill' : ' skills');
+
+    if (!skills.length) {
+      el.listBody.innerHTML = '<p class="empty">No skills are published in <code>/api/manifest</code> yet. ' +
+        'Add a markdown file under <code>skills/</code> and reload.</p>';
+      return;
+    }
+
+    var list = document.createElement('ul');
+    list.className = 'skills';
+
+    skills.forEach(function (skill) {
+      var id = String(skill.id || '');
+      var name = String(skill.name || id || 'unnamed');
+      var version = String(skill.version || '');
+      var tokens = Number(skill.tokens) || 0;
+      var roles = asArray(skill.appliesTo);
+      var tags = asArray(skill.tags);
+
+      var li = document.createElement('li');
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-skill', id);
+
+      var html = '<span class="row"><span class="name">' + escapeHtml(name) + '</span>' +
+        '<span class="ver">' + escapeHtml(version ? 'v' + version : '') + '</span></span>' +
+        '<span class="meta">' + escapeHtml(id) + ' · ~' + tokens + ' tokens' +
+        (skill.updated ? ' · ' + escapeHtml(skill.updated) : '') + '</span>' +
+        '<span class="chips">' +
+        roles.map(function (r) { return '<span class="chip role">' + escapeHtml(r) + '</span>'; }).join('') +
+        tags.map(function (t) { return '<span class="chip">#' + escapeHtml(t) + '</span>'; }).join('') +
+        '</span>';
+
+      button.innerHTML = html;
+      button.addEventListener('click', function () { selectSkill(id); });
+      li.appendChild(button);
+      list.appendChild(li);
+    });
+
+    el.listBody.innerHTML = '';
+    el.listBody.appendChild(list);
+  }
+
+  function markSelected(id) {
+    var buttons = el.listBody.querySelectorAll('button[data-skill]');
+    for (var i = 0; i < buttons.length; i++) {
+      var active = buttons[i].getAttribute('data-skill') === id;
+      if (active) buttons[i].setAttribute('aria-current', 'true');
+      else buttons[i].removeAttribute('aria-current');
+    }
+  }
+
+  function loadManifest() {
+    return fetchJson('/api/manifest')
+      .then(function (manifest) {
+        state.manifest = manifest;
+        state.skills = Array.isArray(manifest.skills) ? manifest.skills : [];
+
+        el.manifestVersion.textContent = manifest.version ? 'v' + manifest.version : '—';
+        el.manifestUpdated.textContent = whenText(manifest.updatedAt);
+
+        renderList();
+        clearError();
+
+        var total = state.skills.reduce(function (sum, s) { return sum + (Number(s.tokens) || 0); }, 0);
+        if (state.skills.length) {
+          el.listCount.textContent = state.skills.length + ' skills · ~' + total + ' tokens total';
+        }
+        return manifest;
+      })
+      .catch(function (err) {
+        state.skills = [];
+        el.listBody.innerHTML = '<p class="empty">Manifest unavailable.</p>';
+        el.listCount.textContent = 'offline';
+        el.manifestVersion.textContent = '—';
+        el.manifestUpdated.textContent = '—';
+        showError('Could not load /api/manifest: ' + err.message +
+          '. Check that the skills server is running on this origin, then reload.');
+        throw err;
+      });
+  }
+
+  // --- detail --------------------------------------------------------------
+
+  function pullSnippet(id) {
+    return 'curl -s ' + window.location.origin + '/skills/' + id + '.md';
+  }
+
+  function flash(button, text) {
+    var original = button.getAttribute('data-label') || button.textContent;
+    button.setAttribute('data-label', original);
+    button.textContent = text;
+    setTimeout(function () { button.textContent = original; }, 1400);
+  }
+
+  function copyText(text, button) {
+    function fallback() {
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        flash(button, ok ? 'Copied' : 'Copy failed');
+      } catch (err) {
+        flash(button, 'Copy failed');
+      }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        flash(button, 'Copied');
+      }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function renderDetail(id, raw) {
+    var skill = null;
+    for (var i = 0; i < state.skills.length; i++) {
+      if (state.skills[i].id === id) { skill = state.skills[i]; break; }
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'detail-wrap';
+
+    var head = document.createElement('div');
+    head.className = 'detail-head';
+    head.innerHTML =
+      '<h3>' + escapeHtml(skill ? (skill.name || id) : id) + '</h3>' +
+      (skill && skill.version ? '<span class="pill">v' + escapeHtml(skill.version) + '</span>' : '') +
+      (skill && skill.tokens ? '<span class="pill">~' + (Number(skill.tokens) || 0) + ' tokens</span>' : '') +
+      '<span class="spacer"></span>';
+
+    var snippet = pullSnippet(id);
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn';
+    copyBtn.textContent = 'Copy pull snippet';
+    copyBtn.setAttribute('data-label', copyBtn.textContent);
+    copyBtn.addEventListener('click', function () { copyText(snippet, copyBtn); });
+    head.appendChild(copyBtn);
+
+    var rawLink = document.createElement('a');
+    rawLink.className = 'btn';
+    rawLink.href = '/api/skills/' + encodeURIComponent(id) + '/raw';
+    rawLink.target = '_blank';
+    rawLink.rel = 'noopener';
+    rawLink.textContent = 'Raw';
+    head.appendChild(rawLink);
+
+    var pre = document.createElement('pre');
+    pre.className = 'snippet';
+    pre.textContent = snippet;
+
+    var body = document.createElement('div');
+    body.className = 'md';
+    body.innerHTML = renderMarkdown(raw);
+
+    wrap.appendChild(head);
+    wrap.appendChild(pre);
+    wrap.appendChild(body);
+
+    el.detailBody.innerHTML = '';
+    el.detailBody.appendChild(wrap);
+    el.detailId.textContent = id;
+  }
+
+  function selectSkill(id) {
+    state.selected = id;
+    markSelected(id);
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#' + id);
+    }
+
+    var token = state.request + 1;
+    state.request = token;
+    el.detailId.textContent = id;
+    el.detailBody.innerHTML = '<p class="empty">Loading ' + escapeHtml(id) + '.md…</p>';
+
+    fetchText('/api/skills/' + encodeURIComponent(id) + '/raw')
+      .then(function (raw) {
+        if (token !== state.request) return;
+        renderDetail(id, raw);
+      })
+      .catch(function (err) {
+        if (token !== state.request) return;
+        el.detailBody.innerHTML = '<p class="empty">Could not load this skill: ' +
+          escapeHtml(err.message) + '</p>';
+        showError('Could not load /api/skills/' + id + '/raw: ' + err.message);
+      });
+  }
+
+  // --- boot ----------------------------------------------------------------
+
+  loadHealth();
+  loadManifest()
+    .then(function () {
+      var wanted = '';
+      try {
+        wanted = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      } catch (err) {
+        wanted = '';
+      }
+      var first = state.selected;
+      if (!first) {
+        for (var i = 0; i < state.skills.length; i++) {
+          if (state.skills[i].id === wanted) { first = wanted; break; }
+        }
+      }
+      if (!first && state.skills.length) first = state.skills[0].id;
+      if (first) selectSkill(first);
+    })
+    .catch(function () { /* message already rendered */ });
+})();
+</script>
 </body>
 </html>

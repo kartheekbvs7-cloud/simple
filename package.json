@@ -1,0 +1,14 @@
+{
+  "name": "agent-skills-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portable, token-lean agent skills served over HTTP so any agent harness can pull the latest version.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "manifest": "node scripts/build-manifest.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
